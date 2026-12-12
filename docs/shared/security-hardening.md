@@ -190,9 +190,8 @@ it compiles a regular expression. Use standard globs such as `**/*.ts` or
 braces such as `*.{ts,tsx}` for repository file selection.
 
 Run `npm ci` with scripts enabled. Both build commands run
-`npm run check:picomatch` to verify the installed guard. The registry audit
-still reports the affected upstream versions because the fix is local.
-Keep that finding visible. When an upstream fix is available, update all
+`npm run check:picomatch` to verify the installed guard. Registry audits do not verify these local
+patches. When an upstream fix is available, update all
 standalone and bundled copies, rerun the full checks, then remove the guard.
 
 ## 3. Production Runtime Invariants
@@ -206,7 +205,8 @@ Runtime mode contract:
 
 Production invariants (enforced when runtime mode resolves to `production`):
 
-- `NEXT_PUBLIC_RUNTIME_MODE` must resolve to `production` for production deployments.
+- The production validation script requires an explicit `NEXT_PUBLIC_RUNTIME_MODE` of `production` or its alias `prod`. Deployment markers cannot override a missing or invalid value.
+- Wallet and protocol initialization each validate the production flags, even if an earlier check failed.
 - `NEXT_PUBLIC_USE_MOCKS` must be `false`
 - `NEXT_PUBLIC_E2E` must be `false`
 - `NEXT_PUBLIC_WC_PROJECT_ID` is required

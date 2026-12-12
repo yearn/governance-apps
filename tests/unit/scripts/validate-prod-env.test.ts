@@ -40,6 +40,21 @@ describe("validate-prod-env", () => {
     expect(result.stderr).toContain("NEXT_PUBLIC_RUNTIME_MODE is required");
   });
 
+  it.each(["dev", "local", "staging", "invalid"])(
+    "rejects explicit mode %s even with production deployment markers",
+    (mode) => {
+      const result = runWithEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_RUNTIME_MODE: mode,
+        NEXT_PUBLIC_USE_MOCKS: "false",
+        NEXT_PUBLIC_E2E: "false",
+      });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("NEXT_PUBLIC_RUNTIME_MODE must resolve to production");
+    }
+  );
+
   it("fails when forbidden production flags are enabled", () => {
     const result = runWithEnv({
       NODE_ENV: "production",
