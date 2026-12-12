@@ -1548,7 +1548,7 @@ function getWalletProposalIdentity(
 
 function resolveAbsoluteHref(href: string): string {
   if (typeof window === "undefined") return href;
-  return new URL(href, window.location.origin).toString();
+  return href.startsWith("/") ? window.location.origin + href : href;
 }
 
 export function DaoProposalEligibility({

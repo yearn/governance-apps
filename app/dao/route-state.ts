@@ -18,10 +18,9 @@ export function parseDaoBoardGroup(
   href: string,
   counts: DaoBoardGroupCounts
 ): DaoDisplayGroup {
-  const requestedGroup = new URL(
-    href,
-    "https://dao.yearn.fi"
-  ).searchParams.get("group");
+  const requestedGroup = href.includes("?")
+    ? new URL(href, "https://dao.yearn.fi").searchParams.get("group")
+    : null;
 
   if (isDaoDisplayGroup(requestedGroup)) return requestedGroup;
   if (counts.active > 0) return "active";
@@ -43,14 +42,8 @@ export function createDaoBoardGroupHref(
     "/",
     resolvedHostname
   );
-  const boardUrl = new URL(boardHref, currentUrl.origin);
-  boardUrl.search = currentUrl.search;
-  boardUrl.searchParams.set("group", group);
-  boardUrl.hash = "";
-
-  return boardHref.startsWith("http")
-    ? boardUrl.toString()
-    : `${boardUrl.pathname}${boardUrl.search}`;
+  currentUrl.searchParams.set("group", group);
+  return boardHref + currentUrl.search;
 }
 
 export function createDaoProposalHref(

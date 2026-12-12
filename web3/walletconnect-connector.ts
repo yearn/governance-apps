@@ -244,7 +244,7 @@ export function walletConnect(parameters: WalletConnectParameters) {
               name: "Yearn Governance Apps",
               description: "Yearn governance and staking",
               url: typeof window === "undefined" ? "https://gov.yearn.fi" : window.location.origin,
-              icons: typeof window === "undefined" ? [] : [new URL("/favicon.ico", window.location.origin).href],
+              icons: typeof window === "undefined" ? [] : [window.location.origin + "/favicon.ico"],
             },
             customStoragePrefix: "yearn-wallet-v1",
             telemetryEnabled: false,
