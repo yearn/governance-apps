@@ -5,7 +5,8 @@ const SCRIPT_PATH = `${process.cwd()}/scripts/validate-prod-env.mjs`;
 
 function runWithEnv(env: Record<string, string | undefined>) {
   return spawnSync(process.execPath, [SCRIPT_PATH], {
-    env,
+    // The standalone validator runs without the app's required Cloudflare bindings.
+    env: env as NodeJS.ProcessEnv,
     encoding: "utf8",
   });
 }
