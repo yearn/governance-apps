@@ -42,7 +42,6 @@ export class DaoFeedReader {
   async refresh(): Promise<DaoSnapshot> {
     const sequence = ++this.sequence;
     const wire = await this.fetchFeed();
-    const snapshot = adaptDaoFeed(wire, this.deployments);
     if (sequence !== this.sequence) {
       if (this.lastGood) return this.lastGood.snapshot;
       throw new DaoFeedError("unavailable", "DAO feed request was superseded.");
@@ -50,10 +49,16 @@ export class DaoFeedReader {
     if (wire.observedAt > Math.floor(Date.now() / 1000) + 60) throw new DaoFeedError("invalid", "DAO observation time is in the future.");
     if (this.lastGood) {
       if (wire.observedAt < this.lastGood.wire.observedAt) throw new DaoFeedError("unavailable", "An older DAO publication was received.");
-      if (wire.observedAt === this.lastGood.wire.observedAt && JSON.stringify(wire) !== JSON.stringify(this.lastGood.wire)) throw new DaoFeedError("invalid", "DAO candidates disagree at the same observation time.");
+      if (wire.observedAt === this.lastGood.wire.observedAt) {
+        if (JSON.stringify(wire) !== JSON.stringify(this.lastGood.wire)) {
+          throw new DaoFeedError("invalid", "DAO candidates disagree at the same observation time.");
+        }
+        return this.lastGood.snapshot;
+      }
     }
     // A newer observation may legitimately replace a block with a different
     // hash, including a lower height following canonical reorg recovery.
+    const snapshot = adaptDaoFeed(wire, this.deployments);
     this.lastGood = { wire, snapshot };
     return snapshot;
   }
