@@ -42,6 +42,7 @@ import {
   type RpcClient,
 } from "./rpc";
 import type { NormalizedAction } from "./types";
+import { HASH_32_PATTERN, LOWERCASE_HASH_PATTERN } from "../../../lib/patterns";
 
 const BALANCE_OF_ABI = parseAbi([
   "function balanceOf(address account) view returns (uint256)",
@@ -57,7 +58,7 @@ export interface RenderedAlertMessage {
 }
 
 function exactBlockReference(block: RpcBlock) {
-  if (!/^0x[0-9a-f]{64}$/.test(block.hash)) {
+  if (!LOWERCASE_HASH_PATTERN.test(block.hash)) {
     throw new Error("alert_block_hash_invalid");
   }
   return { blockHash: block.hash, requireCanonical: true as const };
@@ -115,7 +116,7 @@ function balanceOf(token: `0x${string}`): RpcCallRequest {
 }
 
 function decodeWord(value: string): bigint {
-  if (!/^0x[0-9a-fA-F]{64}$/.test(value)) {
+  if (!HASH_32_PATTERN.test(value)) {
     throw new Error("alert_exact_word_invalid");
   }
   return BigInt(value);

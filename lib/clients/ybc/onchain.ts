@@ -40,6 +40,9 @@ import {
   assertYbcProposalSnapshotMatchesFeed,
   assertYbcProposalStatusMatchesFeed,
 } from "./proposalSecurity";
+import { TRAILING_ZEROS_PATTERN } from "@/lib/patterns";
+
+const PROPOSAL_ID_PATTERN = /^YBC-(\d+)$/;
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
 const ZERO_WEIGHT: YbcWeightRecord = {
@@ -1011,7 +1014,7 @@ function getYbcEpochWindow(epoch: number) {
 }
 
 export function parseYbcProposalContractId(proposalId: string): bigint {
-  const match = /^YBC-(\d+)$/.exec(proposalId);
+  const match = PROPOSAL_ID_PATTERN.exec(proposalId);
   if (!match) {
     throw new Error(`Invalid YBC proposal id: ${proposalId}`);
   }
@@ -1334,7 +1337,7 @@ function trimDecimal(value: string, fractionDigits: number) {
   const [whole, fraction = ""] = value.split(".");
   if (fraction.length === 0) return whole ?? "0";
 
-  const trimmedFraction = fraction.slice(0, fractionDigits).replace(/0+$/, "");
+  const trimmedFraction = fraction.slice(0, fractionDigits).replace(TRAILING_ZEROS_PATTERN, "");
   return trimmedFraction.length > 0 ? `${whole}.${trimmedFraction}` : whole ?? "0";
 }
 

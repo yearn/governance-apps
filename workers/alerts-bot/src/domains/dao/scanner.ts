@@ -16,6 +16,8 @@ import { buildDaoVoteActions } from "./vote-summary";
 import { daoTiming, pendingDaoMilestones } from "./lifecycle";
 import type { DaoAlertAction, DaoAlertConfiguration, DaoAlertProposal, DaoAlertState, DaoTrackedProposal, RawDaoVoteAction } from "./types";
 
+const ZERO_ADDRESS_PATTERN = /^0x0{40}$/;
+
 const collectiveAccountChanges = new Set(["SetYBC", "SetDelegatedStaking", "SetVoteParameters", "SetYBCWeightAggregator"]);
 const uint = z.string().regex(/^(0|[1-9][0-9]{0,77})$/);
 const address = z.string().regex(/^0x[0-9a-f]{40}$/);
@@ -117,7 +119,7 @@ function proposalFromRead(id: string, value: unknown): DaoAlertProposal {
     threshold: Number(p.threshold), votes: String(p.votes), yea: String(p.yea),
     retracted: p.retracted, executed: p.executed, flagged: p.flagged, vetoed: p.vetoed,
   });
-  if (/^0x0{40}$/.test(proposal.proposer)) throw new Error("dao_proposal_missing");
+  if (ZERO_ADDRESS_PATTERN.test(proposal.proposer)) throw new Error("dao_proposal_missing");
   return proposal;
 }
 

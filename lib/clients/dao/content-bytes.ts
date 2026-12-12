@@ -4,6 +4,8 @@ import { DAO_CONTENT_MAX_BYTES, DaoHashSchema } from "@/lib/schemas/dao-feed";
 import { canonicalizeDaoProposalContent, createDaoRawSha256Cid, parseDaoProposalContent } from "./content";
 import type { DaoProposal, DaoProposalContent } from "./types";
 
+const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
 const contentSchema = z.strictObject({
   schema: z.literal("yearn.dao.proposal.v1"),
   markdown: z.string(),
@@ -19,7 +21,7 @@ const contentSchema = z.strictObject({
 
 export function decodeDaoContentBytes(encoded: string): Uint8Array {
   if (encoded.length > Math.ceil(DAO_CONTENT_MAX_BYTES / 3) * 4) throw new Error("Content bytes exceed the limit.");
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) throw new Error("Content encoding is not canonical base64.");
+  if (!BASE64_PATTERN.test(encoded)) throw new Error("Content encoding is not canonical base64.");
   const binary = atob(encoded);
   if (btoa(binary) !== encoded || binary.length > DAO_CONTENT_MAX_BYTES) throw new Error("Content bytes exceed the limit or use noncanonical base64.");
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));

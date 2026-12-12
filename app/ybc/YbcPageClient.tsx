@@ -28,6 +28,7 @@ import { YbcHero, YbcHeroSkeleton } from "./components/YbcHero";
 import { buildYbcIdentityMap } from "./identity";
 import { ybcCopy as copy } from "./messages";
 import { useYbcMemberAliases } from "./useYbcMemberAliases";
+import { DIGITS_PATTERN } from "@/lib/patterns";
 
 type YbcPageClientProps = {
   scenarioOverride?: YbcPrototypeScenarioId;
@@ -265,7 +266,7 @@ export function YbcPageContent({
       const hash = url.hash.slice(1);
       const rawProposal = url.searchParams.get("proposal");
       let selected: YbcTab = hash === "members" || hash === "rewards" || (hash === "admin" && showOperatorSection) ? hash as YbcTab : "proposals";
-      const proposalId = rawProposal !== null && rawProposal.length <= 78 && /^\d+$/.test(rawProposal) ? `YBC-${BigInt(rawProposal).toString()}` : null;
+      const proposalId = rawProposal !== null && rawProposal.length <= 78 && DIGITS_PATTERN.test(rawProposal) ? `YBC-${BigInt(rawProposal).toString()}` : null;
       const exists = proposalId !== null && proposalIds.has(proposalId);
       if (rawProposal !== null && !exists) {
         url.searchParams.delete("proposal");

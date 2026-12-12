@@ -65,6 +65,7 @@ import {
   sortProductLogs,
   type CanonicalProductLog,
 } from "../product-scanner-utils";
+import { DIGITS_PATTERN } from "../../../../../lib/patterns";
 
 interface StoredTeamReference {
   readonly address: string;
@@ -356,7 +357,7 @@ export function loadTeamsState(value: StoredTeamsState): TeamsState {
   const teams = new Map<Address, bigint>();
   const indexes = new Set<string>();
   for (const item of value.teams) {
-    if (typeof item !== "object" || item === null || !/^\d+$/.test(item.index)) {
+    if (typeof item !== "object" || item === null || !DIGITS_PATTERN.test(item.index)) {
       throw new Error("teams_state_invalid");
     }
     const address = normalizeAddress(item.address);
@@ -371,9 +372,9 @@ export function loadTeamsState(value: StoredTeamsState): TeamsState {
     if (
       typeof item !== "object" ||
       item === null ||
-      !/^\d+$/.test(item.period) ||
-      !/^\d+$/.test(item.revenue) ||
-      !/^\d+$/.test(item.cost)
+      !DIGITS_PATTERN.test(item.period) ||
+      !DIGITS_PATTERN.test(item.revenue) ||
+      !DIGITS_PATTERN.test(item.cost)
     ) {
       throw new Error("teams_state_invalid");
     }

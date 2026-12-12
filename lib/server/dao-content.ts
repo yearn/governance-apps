@@ -6,6 +6,8 @@ import { validateDaoForumTopic } from "@/lib/clients/dao/forum";
 import { DAO_PUBLICATION_DEFAULT_LIMITS, DaoPublicationPolicyError, daoPublicationLimits, requireDaoPublicationEnabled } from "./dao-publication-policy";
 import { DaoPublicationStore, daoPublicationDatabase } from "./dao-publication-store";
 
+const WHITESPACE_PATTERN = /\s/;
+
 const PINATA_UPLOAD = "https://api.pinata.cloud/pinning/pinFileToIPFS";
 export function daoPublicationServiceConfiguration() {
   try {
@@ -18,7 +20,7 @@ export function daoPublicationServiceConfiguration() {
     }
     const gateway = new URL(process.env.DAO_IPFS_GATEWAY_URL ?? "");
     const key = process.env.DAO_PINATA_JWT;
-    if (!key || /\s/.test(key) || gateway.protocol !== "https:" || gateway.username || gateway.password ||
+    if (!key || WHITESPACE_PATTERN.test(key) || gateway.protocol !== "https:" || gateway.username || gateway.password ||
         gateway.search || gateway.hash || !gateway.pathname.endsWith("/ipfs/") ||
         ["localhost", "127.0.0.1", "[::1]"].includes(gateway.hostname)) throw new Error("Invalid configuration");
     return { upload: PINATA_UPLOAD, gateway: gateway.href, authorization: "Bearer " + key };

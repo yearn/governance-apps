@@ -1,5 +1,7 @@
 import type { TeamRecord } from "@/lib/clients/teams";
 
+const LOWERCASE_ADDRESS_PATTERN = /^0x[a-f0-9]{40}$/;
+
 export const TEAMS_ROUTE_SECTIONS = [
   "directory",
   "overview",
@@ -154,5 +156,5 @@ export function findTeamByRouteAddress(
 export function normalizeTeamsRouteAddress(value: string | null) {
   if (!value) return null;
   const normalized = value.trim().toLowerCase();
-  return /^0x[a-f0-9]{40}$/.test(normalized) ? normalized : null;
+  return LOWERCASE_ADDRESS_PATTERN.test(normalized) ? normalized : null;
 }

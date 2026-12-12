@@ -3,6 +3,8 @@ import { parsePulseWireFeed, PULSE_FEED_POLICY, PulseRequestError } from "@/lib/
 import { isPulseLiveEnabled } from "@/lib/clients/pulse/config";
 import { isProductionMode } from "@/lib/runtime/runtime-mode";
 
+const RAY_ID_PATTERN = /^[a-f0-9]{16}(?:-[a-z]{3})?$/i;
+
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
 
@@ -46,7 +48,7 @@ export async function GET(request: Request) {
     console.warn("Pulse feed request failed", {
       stage, elapsedMs: Date.now() - startedAt, headersMs, upstreamStatus,
       timedOut: error instanceof PulseRequestError && error.kind === "timeout",
-      rayId: /^[a-f0-9]{16}(?:-[a-z]{3})?$/i.test(ray) ? ray : undefined,
+      rayId: RAY_ID_PATTERN.test(ray) ? ray : undefined,
     });
     if (!source) return Response.json({ error: "Pulse feed is not configured." }, { status: 503, headers });
     return Response.json({ error: "Pulse feed is unavailable or invalid." }, { status: 502, headers });
