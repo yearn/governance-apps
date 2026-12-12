@@ -168,15 +168,19 @@ export async function scanDaoBlocks(params: {
     seen.add(key);
   }
   toBlock = Math.min(toBlock, logs[0]?.blockNumber ?? toBlock);
-  let terminal = await exactBlock(rpc, toBlock);
   const previous = params.state.configuration;
+  const [end, start] = await Promise.all([
+    exactBlock(rpc, toBlock),
+    previous !== null && fromBlock !== toBlock ? exactBlock(rpc, fromBlock) : null,
+  ]);
+  let terminal = end;
   if (previous !== null) {
-    const first = await exactBlock(rpc, fromBlock);
+    const first = start ?? end;
     const due = Object.values(params.state.proposals).flatMap(p => pendingDaoMilestones(p, previous, first.timestamp!));
     const earliest = Math.min(...due.map(m => m.at));
     if (earliest <= terminal.timestamp!) {
       toBlock = await boundaryBlock(rpc, fromBlock, toBlock, earliest);
-      terminal = await exactBlock(rpc, toBlock);
+      terminal = toBlock === end.number ? end : toBlock === first.number ? first : await exactBlock(rpc, toBlock);
     }
   }
 

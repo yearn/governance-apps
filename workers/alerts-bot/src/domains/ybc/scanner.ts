@@ -962,8 +962,10 @@ export async function scanYbcBlocks(params: {
         if (matchingExecutions.length === 0) {
           const callEvidence = uniqueMemberCall(transactionLogs, decodedByLog, addition, member);
           const prior = await getBlock(log.blockNumber - 1);
-          const before = await collectivePower(params.rpc, prior, beforeMembers);
-          const after = await collectivePower(params.rpc, block, members);
+          const [before, after] = await Promise.all([
+            collectivePower(params.rpc, prior, beforeMembers),
+            collectivePower(params.rpc, block, members),
+          ]);
           const details = {
             member,
             operator: callEvidence.operator,
@@ -1083,12 +1085,17 @@ export async function scanYbcBlocks(params: {
           }));
         } else if (event.eventName === "SetThresholds") {
           const prior = await getBlock(log.blockNumber - 1);
+          const [previousAdditionBps, previousExpulsionBps, actor] = await Promise.all([
+            readThreshold(params.rpc, prior, "addition_threshold"),
+            readThreshold(params.rpc, prior, "expulsion_threshold"),
+            transactionActor(params.rpc, log.transactionHash),
+          ]);
           actions.push(action(log, "ybc_thresholds_changed", {
-            previousAdditionBps: await readThreshold(params.rpc, prior, "addition_threshold"),
+            previousAdditionBps,
             currentAdditionBps: asBigint(event.args.addition, "ybc_addition_threshold"),
-            previousExpulsionBps: await readThreshold(params.rpc, prior, "expulsion_threshold"),
+            previousExpulsionBps,
             currentExpulsionBps: asBigint(event.args.expulsion, "ybc_expulsion_threshold"),
-            actor: await transactionActor(params.rpc, log.transactionHash),
+            actor,
           }));
         }
         continue;
@@ -1133,10 +1140,14 @@ export async function scanYbcBlocks(params: {
           }));
         } else if (event.eventName === "SetHooks") {
           const prior = await getBlock(log.blockNumber - 1);
+          const [previousHooks, actor] = await Promise.all([
+            readYbcAddress(params.rpc, prior, "hooks"),
+            transactionActor(params.rpc, log.transactionHash),
+          ]);
           actions.push(action(log, "ybc_hooks_changed", {
-            previousHooks: await readYbcAddress(params.rpc, prior, "hooks"),
+            previousHooks,
             currentHooks: asAddress(event.args.hooks, "ybc_hooks"),
-            actor: await transactionActor(params.rpc, log.transactionHash),
+            actor,
           }));
         } else if (event.eventName === "Call") {
           const callData = event.args.data;
@@ -1177,8 +1188,7 @@ export async function scanYbcBlocks(params: {
     }
     const stakeBlocks = new Set(stakeCauses.keys());
     const configurationBlocks = new Set(configurationCauses.keys());
-    const firstBlock = await getBlock(params.fromBlock);
-    const lastBlock = await getBlock(params.toBlock);
+    const [firstBlock, lastBlock] = await Promise.all([getBlock(params.fromBlock), getBlock(params.toBlock)]);
     const firstEpoch = epochAt(firstBlock.timestamp!);
     const lastEpoch = epochAt(lastBlock.timestamp!);
     const epochBlocks = new Set<number>();

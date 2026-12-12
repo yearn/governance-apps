@@ -247,6 +247,10 @@ type DaoPreparation = { call: DaoTransactionCall; observation: DaoStateObservati
 function preparedSubmission(context: DaoWalletContext, deployment: DaoDeployment, initial: DaoPreparation, checkInputs: () => void, refresh: () => Promise<DaoPreparation>): DaoPreparedTransaction {
   let used = false;
   let preparing = false;
+  const checkObservations = async (current: DaoStateObservation) => {
+    if (sameBlock(initial.observation, current)) return assertDaoCanonical(context, current);
+    await Promise.all([assertDaoCanonical(context, initial.observation), assertDaoCanonical(context, current)]);
+  };
   const submit = async () => {
     if (used || preparing) throw new Error("This preparation was already submitted or is in progress. Check its receipt before retrying.");
     preparing = true;
@@ -256,15 +260,13 @@ function preparedSubmission(context: DaoWalletContext, deployment: DaoDeployment
       for (let attempt = 0; attempt < 3; attempt++) {
         checkInputs();
         await assertWallet(context, initial.call.from, initial.call.chainId);
-        await assertDaoCanonical(context, initial.observation);
-        await assertDaoCanonical(context, current.observation);
+        await checkObservations(current.observation);
         let head = await latest(context, deployment);
         if (sameBlock(head, current.observation)) {
           await simulateDaoCall(context, current.call, current.observation);
           await assertWallet(context, current.call.from, current.call.chainId);
           head = await latest(context, deployment);
-          await assertDaoCanonical(context, initial.observation);
-          await assertDaoCanonical(context, current.observation);
+          await checkObservations(current.observation);
           if (sameBlock(head, current.observation)) {
             checkInputs();
             used = true;

@@ -236,22 +236,19 @@ export async function renderCatalogueMessages(params: {
       throw new Error("alert_action_family_mixed");
     }
     const legacyActions = actions as readonly NormalizedAction[];
-    const accountContext = await resolveAlertAccountBlockContext({
-      domainId: params.domainId,
-      actions: legacyActions,
-      block: { blockNumber: block.number, blockHash: block.hash },
-      reader,
-    });
-    const price = legacyActions.some(actionUsesYfiUsdPrice)
-      ? await priceAtBlock(priceSource, block)
-      : unavailablePrice(block);
-    const coveFacility = legacyActions.some(
-      (action) =>
-        action.tokenSymbol === "coveYFI" &&
-        (action.kind === "exchange" || action.kind === "redeem"),
-    )
-      ? await optionalCoveFacilityAtBlock(params.rpc, block)
-      : null;
+    const needsCove = legacyActions.some(action =>
+      action.tokenSymbol === "coveYFI" && (action.kind === "exchange" || action.kind === "redeem"),
+    );
+    const [accountContext, price, coveFacility] = await Promise.all([
+      resolveAlertAccountBlockContext({
+        domainId: params.domainId,
+        actions: legacyActions,
+        block: { blockNumber: block.number, blockHash: block.hash },
+        reader,
+      }),
+      legacyActions.some(actionUsesYfiUsdPrice) ? priceAtBlock(priceSource, block) : unavailablePrice(block),
+      needsCove ? optionalCoveFacilityAtBlock(params.rpc, block) : null,
+    ]);
 
     for (const action of legacyActions) {
       const principal = actionPrincipal(action);
