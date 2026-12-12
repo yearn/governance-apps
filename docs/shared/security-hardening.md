@@ -1,7 +1,7 @@
 # Security Hardening: Production Baseline
 
 Status: Active baseline for all application routes
-Updated: 2026-11-17
+Updated: 2026-12-12
 
 This document defines the enforced frontend security controls and release invariants.
 
@@ -136,21 +136,27 @@ makes no asset request until the user opens one. A card is accepted only for a
 sole image token in a top-level body paragraph after the summary; nested or
 mixed image contexts fail. It never renders SVG inline.
 
-### 2.7 Glob and minimatch compatibility overrides
+### 2.7 Build and transport compatibility overrides
 
-The following exact-parent overrides address
-[glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and
-[minimatch pattern amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-They also replace the earlier minifier-only glob 10.5.0 override.
+These overrides pin patches for [glob](https://github.com/advisories/GHSA-qxr8-q827-836c),
+[minimatch](https://github.com/advisories/GHSA-3924-r96c-gp9w),
+[Terser](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) and
+[ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). Recheck the resolved versions
+when updating a parent and remove overrides when the parent includes the fix.
 
 | Parent | Installed child |
 | --- | --- |
-| `@opennextjs/cloudflare@1.20.16` | `glob@14.0.4` |
-| `@node-minify/core@9.0.2` | `glob@14.0.4` |
-| `eslint@10.12.0` | `minimatch@11.0.6` |
-| `@eslint/config-array@0.23.5` | `minimatch@11.0.6` |
-| `@typescript-eslint/typescript-estree@8.70.1` | `minimatch@11.0.6` |
-| `glob@14.0.4` | `minimatch@11.0.6` |
+| `@opennextjs/cloudflare@1.20.16` | `glob@14.0.7` |
+| `@node-minify/core@9.0.2` | `glob@14.0.7` |
+| `eslint@10.12.0` | `minimatch@11.0.10` |
+| `@eslint/config-array@0.23.5` | `minimatch@11.0.10` |
+| `@typescript-eslint/typescript-estree@8.70.1` | `minimatch@11.0.10` |
+| `glob@14.0.7` | `minimatch@11.0.10` |
+| `@node-minify/terser@9.0.1` | `terser@5.51.4` |
+| `viem@2.57.7` | `ws@8.23.1` |
+| `miniflare@5.20261104.0-beta` | `ws@8.23.1` |
+
+WalletConnect stays on ws 7.5.14. ESLint resolves [cross-spawn](https://github.com/advisories/GHSA-w3gc-668g-rf8f) 7.1.2 through its existing range.
 
 Upgrade glob and minimatch together. Minimatch 11 uses Matcher objects where older glob releases expect regular expressions.
 Glob 14 supports that representation. ESLint and its parser use the retained matching APIs.
@@ -356,7 +362,9 @@ Future hardening (recommended):
 
 ## Bounded requests and route policies
 
-The global Stats and legacy yETH feeds share the bounded feed transport.
+The shared feed transport omits credentials and leaves redirects to the caller.
+Configure direct feed URLs. An HTTP error or oversized response triggers best-effort
+cancellation without waiting for the upstream stream to close.
 One 10-second deadline covers each fetch and its response body.
 The global feed limit is 1 MiB. The legacy yETH feed limit is 64 KiB.
 The same limits apply to the API proxies and direct client reads.
