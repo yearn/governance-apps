@@ -1,5 +1,6 @@
 import { encodeFunctionData, parseAbi, toEventSelector } from "viem";
 import {
+  cancelBody,
   readBoundedJson,
   withFeedRequest,
 } from "../../../../../lib/feed-transport";
@@ -74,7 +75,7 @@ export async function recoveryForecast(
       policy,
       async (response, context) => {
         if (!response.ok) {
-          await response.body?.cancel();
+          cancelBody(response.body);
           throw new Error("yeth_forecast_response");
         }
         return readBoundedJson(response, context, policy);

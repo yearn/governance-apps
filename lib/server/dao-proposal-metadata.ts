@@ -1,4 +1,4 @@
-import { readBoundedJson, withFeedRequest } from "@/lib/feed-transport";
+import { cancelBody, readBoundedJson, withFeedRequest } from "@/lib/feed-transport";
 import { DAO_FEED_TRANSPORT_POLICY } from "@/lib/clients/dao/feed";
 import { assertDaoDeployments, getDaoDeployments } from "@/lib/clients/dao/deployment";
 import { parseDaoProposalContent } from "@/lib/clients/dao/content";
@@ -70,7 +70,7 @@ export async function readDaoProposalShareDetails(
     if (!selected) return null;
     const feed = await withFeedRequest(url, metadataTransport, async (response, context) => {
       if (!response.ok) {
-        await response.body?.cancel().catch(() => undefined);
+        cancelBody(response.body);
         throw new Error("DAO metadata feed is unavailable.");
       }
       return parseDaoFeed(await readBoundedJson(response, context, metadataTransport));

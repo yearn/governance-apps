@@ -1,4 +1,4 @@
-import { readBoundedJson, withFeedRequest, type FeedTransportPolicy } from "../../../lib/feed-transport";
+import { cancelBody, readBoundedJson, withFeedRequest, type FeedTransportPolicy } from "../../../lib/feed-transport";
 
 export type BlockTag = number | "latest";
 
@@ -495,7 +495,7 @@ class EthereumRpcClient implements RpcClient {
     try {
       return await withFeedRequest(this.rpcUrl, policy, async (response, context) => {
         if (!response.ok) {
-          void response.body?.cancel().catch(() => undefined);
+          cancelBody(response.body);
           throw new RpcRequestError(
             `RPC request failed with HTTP ${response.status}`,
             method, undefined, undefined, response.status, false, "http",

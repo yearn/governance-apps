@@ -1,4 +1,4 @@
-import { readBoundedJson, withFeedRequest } from "@/lib/feed-transport";
+import { cancelBody, readBoundedJson, withFeedRequest } from "@/lib/feed-transport";
 import { parsePulseWireFeed, PULSE_FEED_POLICY, PulseRequestError } from "@/lib/clients/pulse/feed";
 import { isPulseLiveEnabled } from "@/lib/clients/pulse/config";
 import { isProductionMode } from "@/lib/runtime/runtime-mode";
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
       headersMs = Date.now() - startedAt;
       if (!response.ok) {
         stage = "upstream_status";
-        await response.body?.cancel();
+        cancelBody(response.body);
         throw new Error("Upstream unavailable.");
       }
       stage = "read_body";
