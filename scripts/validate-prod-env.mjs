@@ -37,7 +37,7 @@ const forbiddenEnabledFlags = [
 ];
 
 for (const name of forbiddenEnabledFlags) {
-  if ((process.env[name] || "").toLowerCase() === "true") {
+  if (isEnabled(process.env[name])) {
     errors.push(`${name} must be false in production.`);
   }
 }

@@ -5,10 +5,7 @@ const SCRIPT_PATH = `${process.cwd()}/scripts/validate-prod-env.mjs`;
 
 function runWithEnv(env: Record<string, string | undefined>) {
   return spawnSync(process.execPath, [SCRIPT_PATH], {
-    env: {
-      ...process.env,
-      ...env,
-    },
+    env,
     encoding: "utf8",
   });
 }
@@ -55,11 +52,11 @@ describe("validate-prod-env", () => {
     }
   );
 
-  it("fails when forbidden production flags are enabled", () => {
+  it.each(["true", " TrUe "])("rejects a forbidden production flag set to %j", (value) => {
     const result = runWithEnv({
       NODE_ENV: "production",
       NEXT_PUBLIC_RUNTIME_MODE: "production",
-      NEXT_PUBLIC_USE_MOCKS: "true",
+      NEXT_PUBLIC_USE_MOCKS: value,
       NEXT_PUBLIC_E2E: "false",
       NEXT_PUBLIC_WC_PROJECT_ID: "placeholder",
       NEXT_PUBLIC_GLOBAL_DATA_URL: "https://example.invalid/global-data.json",
@@ -154,10 +151,10 @@ describe("validate-prod-env", () => {
     expect(result.stderr).toContain("NEXT_PUBLIC_TEAMS_DATA_URL");
   });
 
-  it("passes with production-safe settings", () => {
+  it.each(["production", "prod"])("accepts production-safe settings for %s", (mode) => {
     const result = runWithEnv({
       NODE_ENV: "production",
-      NEXT_PUBLIC_RUNTIME_MODE: "production",
+      NEXT_PUBLIC_RUNTIME_MODE: mode,
       NEXT_PUBLIC_USE_MOCKS: "false",
       NEXT_PUBLIC_E2E: "false",
       NEXT_PUBLIC_ENABLE_TEAMS: "true",
