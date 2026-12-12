@@ -54,9 +54,10 @@ export async function withFeedRequest<T>(
   try {
     const response = await Promise.race([
       fetcher(url, {
-        // Public feeds and worker requests must stay on the configured endpoint.
+        // Same-origin API calls need the browser's Access session on beta hosts.
+        // Never follow a feed redirect or send cookies to a third party.
         redirect: "manual",
-        credentials: "omit",
+        credentials: typeof window === "undefined" ? "omit" : "same-origin",
         ...policy.fetchOptions,
         signal: abortController.signal,
       }).then((response) => {

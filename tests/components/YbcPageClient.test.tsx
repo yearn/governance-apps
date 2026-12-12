@@ -115,11 +115,16 @@ describe("YbcPageClient", () => {
     window.history.replaceState(null, "", `/ybc?proposal=${proposalNumber}#proposals`);
 
     try {
-      const { container } = render(<YbcPageContent data={data} />);
+      const { container, rerender } = render(<YbcPageContent data={data} />);
       const card = container.querySelector(`#ybc-proposal-${proposal.id}`);
       expect(card).toHaveAttribute("data-focused", "true");
       expect(card?.querySelector("details")).toHaveAttribute("open");
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      scrollIntoView.mockClear();
+      const proposals = { ...data.proposals, items: data.proposals.items.map(item => ({ ...item })) };
+      rerender(<YbcPageContent data={{ ...data, proposals }} />);
+      await act(async () => { await new Promise(resolve => requestAnimationFrame(resolve)); });
+      expect(scrollIntoView).not.toHaveBeenCalled();
     } finally {
       restore();
     }

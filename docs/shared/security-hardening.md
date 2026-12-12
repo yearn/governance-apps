@@ -362,7 +362,9 @@ Future hardening (recommended):
 
 ## Bounded requests and route policies
 
-The shared feed transport omits credentials and leaves redirects to the caller.
+The shared feed transport sends credentials only on same-origin browser requests
+so protected beta APIs receive the Access session. Server requests omit credentials.
+The transport does not follow redirects.
 Configure direct feed URLs. An HTTP error or oversized response triggers best-effort
 cancellation without waiting for the upstream stream to close.
 One 10-second deadline covers each fetch and its response body.

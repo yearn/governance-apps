@@ -230,8 +230,9 @@ export function YbcPageContent({
     setAlias,
   } = useYbcMemberAliases();
   const showOperatorSection = Boolean(data.admin && data.me.isOperator);
+  // A new feed object with unchanged IDs must not scroll the reader back to a deep link.
   const proposalIds = useMemo(
-    () => new Set(data.proposals.items.map(proposal => proposal.id)),
+    () => data.proposals.items.map(proposal => proposal.id).join("|"),
     [data.proposals.items]
   );
   const visibleIdentityAddresses = useMemo(
@@ -261,13 +262,14 @@ export function YbcPageContent({
   );
 
   useEffect(() => {
+    const ids = new Set(proposalIds.split("|"));
     const applyLocation = () => {
       const url = new URL(window.location.href);
       const hash = url.hash.slice(1);
       const rawProposal = url.searchParams.get("proposal");
       let selected: YbcTab = hash === "members" || hash === "rewards" || (hash === "admin" && showOperatorSection) ? hash as YbcTab : "proposals";
       const proposalId = rawProposal !== null && rawProposal.length <= 78 && DIGITS_PATTERN.test(rawProposal) ? `YBC-${BigInt(rawProposal).toString()}` : null;
-      const exists = proposalId !== null && proposalIds.has(proposalId);
+      const exists = proposalId !== null && ids.has(proposalId);
       if (rawProposal !== null && !exists) {
         url.searchParams.delete("proposal");
         url.hash = "proposals";

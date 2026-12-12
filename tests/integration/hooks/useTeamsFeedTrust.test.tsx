@@ -300,7 +300,7 @@ describe("useTeamsState canonical feed trust", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     for (const [url, options] of fetchMock.mock.calls) {
       expect(url).toBe("/api/teams-data");
-      expect(options).toMatchObject({ cache: "no-store", signal: expect.any(AbortSignal) });
+      expect(options).toMatchObject({ cache: "no-store", credentials: "same-origin", redirect: "manual", signal: expect.any(AbortSignal) });
     }
   });
 

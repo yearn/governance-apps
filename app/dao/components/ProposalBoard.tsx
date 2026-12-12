@@ -155,8 +155,8 @@ function ProposalBoardRow({
 }) {
   const proposalId = proposal.ref.proposalId.toString();
   const content = proposal.content.value;
-  const parsed = useMemo(() => content ? parseDaoProposalContent(content) : null, [content]);
-  const title = getDaoDisplayTitle(proposal.ref, proposal.content.digest, parsed?.title) ?? daoCopy.detail.eyebrow(proposalId);
+  const originalTitle = useMemo(() => content ? parseDaoProposalContent(content).title : undefined, [content]);
+  const title = getDaoDisplayTitle(proposal.ref, proposal.content.digest, originalTitle) ?? daoCopy.detail.eyebrow(proposalId);
   const proposalHref = createDaoProposalHref(proposalId, origin, hostname, proposal.ref);
 
   return (
@@ -189,7 +189,7 @@ function ProposalBoardRow({
                   <span className="break-words [overflow-wrap:anywhere]">{title}</span>
                 </Link>
               </h3>
-              <ProposalTitleCorrection proposal={proposal} originalTitle={parsed?.title} />
+              <ProposalTitleCorrection proposal={proposal} originalTitle={originalTitle} />
             </div>
           </div>
 
