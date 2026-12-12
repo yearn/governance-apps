@@ -18,10 +18,22 @@ const contentSchema = z.strictObject({
 });
 
 export function decodeDaoContentBytes(encoded: string): Uint8Array {
+  if (encoded.length > Math.ceil(DAO_CONTENT_MAX_BYTES / 3) * 4) throw new Error("Content bytes exceed the limit.");
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) throw new Error("Content encoding is not canonical base64.");
   const binary = atob(encoded);
   if (btoa(binary) !== encoded || binary.length > DAO_CONTENT_MAX_BYTES) throw new Error("Content bytes exceed the limit or use noncanonical base64.");
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+export function parseCanonicalDaoContent(bytes: Uint8Array): DaoProposalContent {
+  if (bytes.length > DAO_CONTENT_MAX_BYTES) throw new Error("DAO content exceeds the byte limit.");
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const value = contentSchema.parse(JSON.parse(source)) as DaoProposalContent;
+  const parsed = parseDaoProposalContent(value);
+  if (parsed.errors.length) throw new Error(parsed.errors[0].message);
+  const canonical = canonicalizeDaoProposalContent(value);
+  if (canonical.length !== bytes.length || canonical.some((byte, index) => byte !== bytes[index])) throw new Error("Proposal content is not canonical JSON with one final LF.");
+  return value;
 }
 
 /** Enrichment failures are local to this proposal. Expected digest never changes. */
@@ -33,12 +45,7 @@ export function readDaoContentBytes(encoded: string | null, digest: Hex): DaoPro
     const bytes = decodeDaoContentBytes(encoded);
     computedDigest = sha256(bytes);
     if (computedDigest !== digest) throw new Error("Content digest does not match the onchain commitment.");
-    const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    const value = contentSchema.parse(JSON.parse(source)) as DaoProposalContent;
-    const parsed = parseDaoProposalContent(value);
-    if (parsed.errors.length) throw new Error(parsed.errors[0].message);
-    const canonical = canonicalizeDaoProposalContent(value);
-    if (canonical.length !== bytes.length || canonical.some((byte, index) => byte !== bytes[index])) throw new Error("Proposal content is not canonical JSON with one final LF.");
+    const value = parseCanonicalDaoContent(bytes);
     return { ...base, state: "available", value, error: null, computedDigest };
   } catch (error) {
     return { ...base, state: "invalid", error: error instanceof Error ? error.message : "Invalid proposal content.", computedDigest };

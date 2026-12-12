@@ -1,7 +1,6 @@
-import { cancelDaoBody } from "./publication";
 import { z } from "@/lib/schemas/zod";
 import type { DaoForumValidationResult } from "./authoring-types";
-import { readBoundedJson, withFeedRequest, type FeedTransportPolicy } from "@/lib/feed-transport";
+import { cancelBody, readBoundedJson, withFeedRequest, type FeedTransportPolicy } from "@/lib/feed-transport";
 import { isProductionMode } from "@/lib/runtime/runtime-mode";
 
 export const DAO_FORUM_CATEGORIES: Readonly<Record<number, { name: string; slug: string; parent: number | null }>> = {
@@ -52,7 +51,7 @@ function forumOrigin(): string {
 }
 async function readForum(path: string) {
   return withFeedRequest(forumOrigin() + path, policy, async (response, context) => {
-    if (!response.ok) { cancelDaoBody(response.body); throw new Error(response.status === 404 ? "TOPIC_NOT_FOUND" : "FORUM_UNAVAILABLE"); }
+    if (!response.ok) { cancelBody(response.body); throw new Error(response.status === 404 ? "TOPIC_NOT_FOUND" : "FORUM_UNAVAILABLE"); }
     return readBoundedJson(response, context, policy);
   });
 }
