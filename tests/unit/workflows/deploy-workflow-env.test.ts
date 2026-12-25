@@ -219,6 +219,21 @@ describe("production release safeguards", () => {
   });
 });
 
+describe("yearn-gha Cloudflare deploy", () => {
+  it("runs only from master, by push or manual dispatch, pinned to a full commit, without replacing Worker secrets", () => {
+    const workflow = readFileSync(".github/workflows/cloudflare-deploy.yml", "utf8");
+    expect(workflow.match(/^on:\n([\s\S]*?)\n\npermissions:/m)?.[1]).toBe("  push:\n    branches: [master]\n  workflow_dispatch:");
+    expect(workflow).toMatch(/^    if: .+ && github\.ref == 'refs\/heads\/master'$/m);
+    expect(workflow).toMatch(/uses: yearn\/yearn-gha\/\.github\/workflows\/cloudflare-deploy\.yml@[0-9a-f]{40}$/m);
+    expect(workflow).toContain("sync-secrets: false");
+  });
+
+  it("keeps dashboard variables, because yearn-gha deploys without --keep-vars", () => {
+    const { config } = ts.parseConfigFileTextToJson("wrangler.jsonc", readFileSync("wrangler.jsonc", "utf8"));
+    expect(config.keep_vars).toBe(true);
+  });
+});
+
 describe("web worker observability", () => {
   const expectedObservabilityConfig = [
     '  "observability": {',

@@ -1,0 +1,25 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+cache-mode: none
+
+jobs:
+  deploy:
+    # Off until yearn-gha supports npm lockfiles and the Doppler identities exist. Until then, use Deploy Production.
+    if: vars.DOPPLER_CF_PRODUCTION_IDENTITY_ID != '' && github.ref == 'refs/heads/master'
+    uses: yearn/yearn-gha/.github/workflows/cloudflare-deploy.yml@0fe4d322726a226bd84467c0a338ed3999da3425
+    with:
+      project: governance-apps
+      # Runtime secrets already live on the Worker. Doppler supplies build values and the Cloudflare token.
+      sync-secrets: false
+      identity-id: ${{ vars.DOPPLER_CF_PRODUCTION_IDENTITY_ID }}
+      build-identity-id: ${{ vars.DOPPLER_CF_PRODUCTION_BUILD_IDENTITY_ID }}
