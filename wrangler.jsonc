@@ -42,6 +42,9 @@
     },
   ],
 
+  // Same as --keep-vars, for deploys that run plain `wrangler deploy` (yearn-gha).
+  "keep_vars": true,
+
   // --keep-vars preserves dashboard-only values; this policy overrides its dashboard value.
   // Coordinate policy changes with the stored D1 policy and both Workers.
   "vars": {

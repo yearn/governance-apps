@@ -43,13 +43,6 @@ const sha256 = (contents) => createHash("sha256").update(contents).digest("hex")
 function getEdits(directory, version, entry, originalHash, patchedHash) {
   const location = directory + "/" + entry;
   const installed = path.join(root, directory);
-  if (packages[directory]?.version !== version) {
-    throw new Error("Review the picomatch guard for the lockfile change at " + directory);
-  }
-  // npm ci --omit=dev leaves out some of the standalone parsers.
-  if (packages[directory].dev && !fs.existsSync(installed)) {
-    return [];
-  }
   const manifest = JSON.parse(fs.readFileSync(path.join(installed, "package.json"), "utf8"));
   if (manifest.version !== version) {
     throw new Error("Unexpected installed version at " + directory + ". Run npm ci.");
@@ -81,14 +74,24 @@ function writeEdit({ file, patched }) {
   }
 }
 
-const standaloneParsers = Object.entries(packages).flatMap(([directory, { version }]) => {
+// Scan installed copies: npm and bun hoist picomatch to different directories.
+const standaloneParsers = fs.globSync("node_modules/**/picomatch/package.json", { cwd: root }).flatMap((manifest) => {
+  const directory = path.dirname(manifest);
   if (!PICOMATCH_PATH_PATTERN.test(directory)) return [];
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, manifest), "utf8"));
   const hashes = upstreamParsers[version];
   if (!hashes) throw new Error("Review the picomatch guard for version " + version);
   return [[directory, version, "lib/parse.js", ...hashes]];
 });
+const embeddedParsers = bundledParsers.filter(([directory, version]) => {
+  if (packages[directory]?.version !== version) {
+    throw new Error("Review the picomatch guard for the lockfile change at " + directory);
+  }
+  // npm ci --omit=dev leaves out some of the packages with embedded parsers.
+  return !packages[directory].dev || fs.existsSync(path.join(root, directory));
+});
 // Check every file before writing any changes. A rerun also accepts files
 // already patched, including after an interrupted install.
-const edits = [...standaloneParsers, ...bundledParsers].flatMap((parser) => getEdits(...parser));
+const edits = [...standaloneParsers, ...embeddedParsers].flatMap((parser) => getEdits(...parser));
 edits.forEach(writeEdit);
 if (edits.length) console.log("Applied the picomatch guard to " + edits.length + " files.");
