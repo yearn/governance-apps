@@ -187,9 +187,10 @@ test("keeps the deterministic account presentation consistent across shared and 
   );
   await expect(mobileWalletIdentity).toHaveText(/0xf39f\.\.\.2266/i);
   await expect(mobileWalletIdentity).toHaveAttribute("role", "status");
-  const mobileWalletIdentityBox = await mobileWalletIdentity.boundingBox();
-  expect(mobileWalletIdentityBox).not.toBeNull();
-  expect(mobileWalletIdentityBox!.height).toBeGreaterThanOrEqual(44);
+  // The menu slides in. A box sampled mid-transition can have fractional coordinates.
+  await expect
+    .poll(async () => (await mobileWalletIdentity.boundingBox())?.height ?? 0)
+    .toBeGreaterThanOrEqual(44);
   await expect(mobileWalletIdentity.locator("button")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Connect Wallet" })
@@ -291,8 +292,7 @@ test("makes the mobile menu a contained modal for every closure path", async ({
   }
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await page.getByRole("button", { name: "Products" }).click();
-  await page.getByRole("dialog", { name: "Navigation menu" }).getByRole("link", { name: /stYFI/i }).click();
+  await page.getByRole("dialog", { name: "Navigation menu" }).getByRole("link", { name: "Stake YFI" }).click();
   await expect(page).toHaveURL(/\/styfi$/);
   await expect(
     page.getByRole("button", { name: "Open navigation menu" })
