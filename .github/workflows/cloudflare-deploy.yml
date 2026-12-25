@@ -13,7 +13,7 @@ cache-mode: none
 
 jobs:
   deploy:
-    # Inert until the Doppler identities exist. Deploy Production stays the release path until then.
+    # Off until yearn-gha supports npm lockfiles and the Doppler identities exist. Until then, use Deploy Production.
     if: vars.DOPPLER_CF_PRODUCTION_IDENTITY_ID != ''
     uses: yearn/yearn-gha/.github/workflows/cloudflare-deploy.yml@0fe4d322726a226bd84467c0a338ed3999da3425
     with:

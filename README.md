@@ -81,7 +81,7 @@ rollback notes.
 - Preproduction Worker: `wrangler.preprod.jsonc`
 - `cloudflare-deploy.yml` deploys production from `master` through [yearn-gha](https://github.com/yearn/yearn-gha) with Doppler credentials.
   It stays skipped until `DOPPLER_CF_PRODUCTION_IDENTITY_ID` is set. Until then, use **Deploy Production**.
-- yearn-gha installs with bun. After any dependency change, run `bun install --lockfile-only` and commit `bun.lock` with `package-lock.json`.
+  Do not set it before yearn-gha supports npm lockfiles. A `bun.lock` here makes OpenNext run bun and breaks the other deploys.
 - Worker runtime check: [`docs/shared/cloudflare-worker-runtime.md`](docs/shared/cloudflare-worker-runtime.md)
 - Worker size policy: [`docs/shared/cloudflare-worker-size.md`](docs/shared/cloudflare-worker-size.md)
 - Release checklist: [`docs/shared/release-checklist-template.md`](docs/shared/release-checklist-template.md)

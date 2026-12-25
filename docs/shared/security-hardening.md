@@ -181,8 +181,8 @@ When an accepted parent upgrade provides compatible patched children, remove its
 published fix as of 18 November 2026. Picomatch is used by the wallet
 dependency tree and by build and test tools. Some tools bundle their own copies.
 
-The root `postinstall` hook patches every installed picomatch 2.3.2 and 4.0.7
-parser, wherever npm or bun places it, and the copies embedded in Next.js, Playwright, and dotenvx. The guard
+The root `postinstall` hook patches the locked picomatch 2.3.2 and 4.0.7
+parsers and the copies embedded in Next.js, Playwright, and dotenvx. The guard
 checks the original and patched file hashes. A changed version or unexpected
 file stops the install for review. Production-only installs patch all present
 copies and can omit the development-only ones.
