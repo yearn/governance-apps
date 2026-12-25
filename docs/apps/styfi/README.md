@@ -15,7 +15,7 @@ Shared architecture and standards are documented in [`../../shared/README.md`](.
 The default asset selection resolves once from the first account payload and preserves later user selections.
 The shared clock supplies external veYFI lock status, including deterministic mock time.
 
-See the [compiler and linter requirements](../../shared/testing.md#dependency-migration-2026-10-05) for compiler and linter requirements.
+See the [compiler and linter requirements](../../shared/testing.md#compiler-and-linter-compatibility) for toolchain compatibility.
 
 
 ## Global feed limits
