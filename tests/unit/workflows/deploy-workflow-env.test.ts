@@ -220,9 +220,10 @@ describe("production release safeguards", () => {
 });
 
 describe("yearn-gha Cloudflare deploy", () => {
-  it("runs only on master pushes, pinned to a full commit, without replacing Worker secrets", () => {
+  it("runs only from master, by push or manual dispatch, pinned to a full commit, without replacing Worker secrets", () => {
     const workflow = readFileSync(".github/workflows/cloudflare-deploy.yml", "utf8");
-    expect(workflow.match(/^on:\n([\s\S]*?)\n\npermissions:/m)?.[1]).toBe("  push:\n    branches: [master]");
+    expect(workflow.match(/^on:\n([\s\S]*?)\n\npermissions:/m)?.[1]).toBe("  push:\n    branches: [master]\n  workflow_dispatch:");
+    expect(workflow).toMatch(/^    if: .+ && github\.ref == 'refs\/heads\/master'$/m);
     expect(workflow).toMatch(/uses: yearn\/yearn-gha\/\.github\/workflows\/cloudflare-deploy\.yml@[0-9a-f]{40}$/m);
     expect(workflow).toContain("sync-secrets: false");
   });
